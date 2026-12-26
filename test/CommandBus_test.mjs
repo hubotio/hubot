@@ -183,6 +183,37 @@ describe('CommandBus', () => {
       assert.strictEqual(result.args.force, true)
       assert.strictEqual(result.args.count, '5')
     })
+
+    it('should keep a colon inside a quoted value', () => {
+      const result = commandBus.parse('tickets.create --title "Meeting at 10:30" --priority high')
+
+      assert.ok(result)
+      assert.deepStrictEqual(result.args, { title: 'Meeting at 10:30', priority: 'high' })
+    })
+
+    it('should use the next token as the value when the schema expects one', () => {
+      commandBus.register({
+        id: 'test.links',
+        description: 'Test values that contain a colon',
+        args: {
+          url: { type: 'string' },
+          at: { type: 'string' }
+        },
+        handler: async () => {}
+      })
+
+      const result = commandBus.parse('test.links --url https://example.com/status --at 10:30')
+
+      assert.ok(result)
+      assert.deepStrictEqual(result.args, { url: 'https://example.com/status', at: '10:30' })
+    })
+
+    it('should still treat an unquoted key:value token after a flag as a pair', () => {
+      const result = commandBus.parse('deploy.run --force priority:high')
+
+      assert.ok(result)
+      assert.deepStrictEqual(result.args, { force: true, priority: 'high' })
+    })
   })
 
   describe('aliases', () => {

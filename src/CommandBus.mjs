@@ -223,7 +223,8 @@ export class CommandBus extends EventEmitter {
       ? text.slice(this.prefix.length).trim()
       : text.trim()
 
-    const parts = this._tokenize(withoutPrefix)
+    const tokens = this._tokenize(withoutPrefix)
+    const parts = tokens.map(t => t.value)
     if (parts.length === 0) {
       return null
     }
@@ -235,6 +236,9 @@ export class CommandBus extends EventEmitter {
 
     const command = this.commands.get(commandId)
     const args = {}
+    // A token is a key:value pair only when its colon is outside quotes, so
+    // a quoted value such as "Meeting at 10:30" is still a value.
+    const isKeyValue = index => tokens[index].keyValue
 
     for (let i = 1; i < parts.length; i++) {
       const token = parts[i]
@@ -243,7 +247,7 @@ export class CommandBus extends EventEmitter {
       if (token === '--') {
         const key = parts[i + 1]
         const valueToken = parts[i + 2]
-        if (key && valueToken && !valueToken.startsWith('--') && !valueToken.includes(':')) {
+        if (key && valueToken && !valueToken.startsWith('--') && !isKeyValue(i + 2)) {
           args[key] = valueToken
           i += 2
         } else if (key) {
@@ -262,7 +266,7 @@ export class CommandBus extends EventEmitter {
         // Use schema hint: boolean type = flag, others expect value
         if (schema && schema.type === 'boolean') {
           args[key] = true
-        } else if (nextToken && !nextToken.startsWith('--') && !nextToken.includes(':')) {
+        } else if (nextToken && !nextToken.startsWith('--') && (schema || !isKeyValue(i + 1))) {
           args[key] = nextToken
           i++ // Skip next token
         } else {
@@ -297,6 +301,7 @@ export class CommandBus extends EventEmitter {
     let inQuotes = false
     let quoteChar = null
     let escapeNext = false
+    let keyValue = false
 
     for (let i = 0; i < text.length; i++) {
       const char = text[i]
@@ -326,17 +331,22 @@ export class CommandBus extends EventEmitter {
 
       if (char === ' ' && !inQuotes) {
         if (current) {
-          tokens.push(current)
+          tokens.push({ value: current, keyValue })
           current = ''
+          keyValue = false
         }
         continue
+      }
+
+      if (char === ':' && !inQuotes) {
+        keyValue = true
       }
 
       current += char
     }
 
     if (current) {
-      tokens.push(current)
+      tokens.push({ value: current, keyValue })
     }
 
     return tokens
