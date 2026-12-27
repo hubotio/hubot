@@ -15,7 +15,7 @@
     "url": "https://github.com/hubotio/hubot.git"
   },
   "engines": {
-    "node": ">= 18",
+    "node": ">= 26",
     "npm": ">= 9"
   },
   "main": "./index.mjs",
