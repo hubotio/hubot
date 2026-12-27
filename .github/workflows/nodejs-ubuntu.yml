@@ -28,5 +28,5 @@ jobs:
         node-version: ${{ matrix.node-version }}
         cache: 'npm'
     - run: npm ci
-    - run: npm test --experimental-strip-types
+    - run: npm test
     - run: npm run test:e2e
