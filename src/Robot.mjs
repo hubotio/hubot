@@ -793,7 +793,7 @@ class Robot {
   //
   // Returns a String of the version number.
   parseVersion () {
-    const pkg = fs.readFileSync(path.join(__dirname, '..', 'package.json'))
+    const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'))
     this.version = pkg.version
 
     return this.version
