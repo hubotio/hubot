@@ -24,6 +24,10 @@ class OptParse extends EventEmitter {
         if (!propertyName) {
           propertyName = Object.values(mappings).find(value => value === cliArg)
         }
+        if (!propertyName) {
+          this.emit(undefined, arg)
+          continue
+        }
         const nameToEmit = propertyName
         propertyName = propertyName.replace(/-([a-z])/g, g => g[1].toUpperCase())
         const nextArg = args[i + 1]
