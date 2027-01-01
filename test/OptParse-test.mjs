@@ -43,4 +43,23 @@ describe('CLI Argument Parsing', () => {
     assert.deepEqual(options.enableHttpd, false)
     assert.deepEqual(options.alias, 'bot')
   })
+
+  it('should emit unknown options instead of throwing', () => {
+    const Parser = new OptParse([
+      ['-a', '--adapter HUBOT_ADAPTER', 'The Adapter to use'],
+      ['-n', '--name HUBOT_NAME', 'The name of the robot in chat']
+    ])
+    const unknown = []
+    let adapter = null
+    Parser.on(undefined, (opt, value) => {
+      unknown.push(opt)
+    })
+    Parser.on('adapter', (opt, value) => {
+      adapter = value
+    })
+    const options = Parser.parse(['--adpter', 'Shell', '--name=bot', '-x', '-a', 'Slack'])
+    assert.deepEqual(unknown, ['--adpter', '--name=bot', '-x'])
+    assert.deepEqual(adapter, 'Slack')
+    assert.deepEqual(options, { adapter: 'Slack' })
+  })
 })
