@@ -2,6 +2,7 @@
 
 import { describe, it, beforeEach, afterEach } from 'node:test'
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
 import path from 'node:path'
 import { Robot, CatchAllMessage, EnterMessage, LeaveMessage, TextMessage, TopicMessage, User, Response } from '../index.mjs'
 import mockAdapter from './fixtures/MockAdapter.mjs'
@@ -29,6 +30,12 @@ describe('Robot', () => {
     it('sets a user agent', () => {
       const httpClient = robot.http('http://example.com')
       assert.ok(httpClient.options.headers['User-Agent'].indexOf('Hubot') > -1)
+    })
+    it('sets the hubot version in the user agent', () => {
+      const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+      const httpClient = robot.http('http://example.com')
+      assert.equal(robot.version, pkg.version)
+      assert.equal(httpClient.options.headers['User-Agent'], `Hubot/${pkg.version}`)
     })
     it('meges global http options', () => {
       const agent = {}
